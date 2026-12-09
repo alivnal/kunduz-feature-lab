@@ -9,6 +9,12 @@ import { FEATURES, LEVELS } from "../lib/levels";
 import { clearUnderstood } from "../lib/progress";
 import { AUTO_TUTOR_KEY, hasOverrides, resetFlags, setFlag, useFlags } from "../lib/settings";
 
+/**
+ * The approved Kunduz app concepts module (inspector share/kunduz-app-concepts/module @ 94757ab, 7 Dec 2026), every
+ * level's beats on one page, copied unchanged into public/concepts (Ali, 9 Dec 2026: "concepts modülü de ... koyalım").
+ */
+export const CONCEPTS = `${import.meta.env.BASE_URL}concepts/index.html`;
+
 export function Segmented({ level, onLevel }: { level: Level; onLevel: (l: Level) => void }) {
   const i = LEVELS.findIndex((l) => l.id === level);
   return (
@@ -86,6 +92,7 @@ export function LabPanel({ level, onClose }: { level: Level; onClose: () => void
         <div className="lab-links">
           <a className="btn ghost" href="#/egitmen" target="_blank" rel="noreferrer">Eğitmen görünümünü aç</a>
           <a className="btn ghost" href="#/durumlar">Durumlar</a>
+          <a className="btn ghost" href={CONCEPTS}>Konseptler</a>
           {confirmReset ? (
             <span className="confirm">
               Tüm sorular, yorumlar ve her cihazdaki sayaç silinsin mi?
@@ -159,6 +166,7 @@ export function DesktopAside() {
         <a className="btn primary" href="#/egitmen" target="_blank" rel="noreferrer">Eğitmen görünümünü aç</a>
         {/* The states set (9 Dec 2026): reachable from the main page during the presentation (Ali). */}
         <a className="btn ghost" href="#/durumlar">Durumlar</a>
+        <a className="btn ghost" href={CONCEPTS}>Konseptler</a>
       </div>
       <PhoneLink compact />
       <Credit />

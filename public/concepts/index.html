@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Ali Unal, https://github.com/alivnal">
+<title>Kunduz · app concepts</title>
+<!-- Kunduz app concepts for the 9 Dec 2026 deck: one stage (1600x900, the white campaign line world), levels İlkokul (4-5) / Ortaokul (6-7-8) / Lise · YKS,
+     İlkokul in four beats. "Bugün": the real app.kunduz.com screens as captured. "Dokunuşla": the same moment in line UI,
+     with Kunduz from the procedural-film-v5 kit as pre-rendered alpha sprites. Built from the approved style frame
+     (../style-frame/). Offline: opens from file://, classic scripts only, no network. Silent.
+     URL: ?beat=ilk.1|ilk.2|ilk.3|ilk.4|orta|lise  ?t=<seconds> freezes one moment  ?loop=0 plays once  ?ui=0 hides the control.
+     Keys: Left / Right beat, Space pause, R replay. postMessage: see engine.js.
+     © 2026 Ali Unal, https://github.com/alivnal -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+  <nav class="ctl" id="ctl" aria-label="Seviye ve adım">
+    <div class="seg" id="seg" role="group">
+      <i class="thumb" id="thumb"></i>
+      <button type="button" data-level="ilk">İlkokul</button>
+      <button type="button" data-level="orta">Ortaokul</button>
+      <button type="button" data-level="lise">Lise · YKS</button>
+    </div>
+    <div class="steps" id="steps" role="group">
+      <button type="button" data-beat="ilk.1" title="Yeni Sohbet">1</button>
+      <button type="button" data-beat="ilk.2" title="Soru Sor, fotoğraf geldi">2</button>
+      <button type="button" data-beat="ilk.3" title="Bekleme">3</button>
+      <button type="button" data-beat="ilk.4" title="Çözüm geldi">4</button>
+    </div>
+  </nav>
+
+  <section class="copy" id="copy"></section>
+
+  <figure class="phone" id="phoneToday" style="left:596px">
+    <figcaption class="label today">Bugün</figcaption>
+    <svg class="outline" viewBox="0 0 322 700" aria-hidden="true">
+      <rect class="draw" x="1" y="1" width="320" height="698" rx="44"/>
+      <rect class="draw pill" x="134" y="11" width="54" height="10" rx="5"/>
+    </svg>
+    <div class="screen"><img class="shot" id="shot" src="assets/today/new-chat-light-390.jpg" alt="Bugün: Yeni Sohbet ekranı" width="390" height="844"></div>
+  </figure>
+
+  <figure class="phone" id="phoneTouch" style="left:1000px">
+    <figcaption class="label touch">Dokunuşla</figcaption>
+    <svg class="outline" viewBox="0 0 322 700" aria-hidden="true">
+      <rect class="draw" x="1" y="1" width="320" height="698" rx="44"/>
+      <rect class="draw pill" x="134" y="11" width="54" height="10" rx="5"/>
+    </svg>
+    <div class="screen"><div class="app" id="app"></div></div>
+  </figure>
+
+  <div class="panel" id="panel" aria-hidden="true">
+    <svg class="rays" viewBox="0 0 180 180" id="rays"></svg>
+    <canvas id="panelCv" width="360" height="360"></canvas>
+    <svg class="over" viewBox="0 0 180 180" id="panelOver"></svg>
+  </div>
+
+</div></div>
+<script src="sprites-data.js"></script>
+<script src="engine.js"></script>
+<script src="beats/ui.js"></script>
+<script src="beats/ilk-1-new-chat.js"></script>
+<script src="beats/ilk-2-photo.js"></script>
+<script src="beats/ilk-3-waiting.js"></script>
+<script src="beats/ilk-4-solution.js"></script>
+<script src="beats/orta-solution.js"></script>
+<script src="beats/lise-solution.js"></script>
+<script>KZ.start();</script>
+</body>
+</html>

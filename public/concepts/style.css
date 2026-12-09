@@ -1,0 +1,322 @@
+/* Kunduz app concepts module (7 Dec 2026), from the approved style frame (share/kunduz-app-concepts/style-frame/).
+   Campaign line world: white stage, Kunduz blue lines, Inter in clear weights. © 2026 Ali Unal, https://github.com/alivnal */
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+:root {
+  --blue: #2b81fc;
+  --blue-300: #8ec5ff;
+  --blue-100: #dbeafe;
+  --blue-50: #f3f8ff;
+  --ink: #141413;
+  --text: #3d3d3a;
+  --muted: #73726c;
+  --faint: #97958b;
+  --bar: #e3ecfa;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#viewport { position: fixed; inset: 0; overflow: hidden; background: #fff; }
+#stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; background: #fff; }
+
+/* the level and beat control (The Architect #060 Segmented control): thin blue line, the thumb slides */
+.ctl { position: absolute; left: 96px; top: 70px; display: flex; align-items: center; gap: 22px; opacity: 0; }
+.ctl.off { display: none; }
+.seg { position: relative; display: flex; height: 38px; padding: 3px; border: 1.5px solid var(--blue); border-radius: 19px; }
+.seg .thumb { position: absolute; top: 3px; left: 3px; height: 29px; border-radius: 15px; background: var(--blue); transition: transform .32s cubic-bezier(.23,1,.32,1), width .32s cubic-bezier(.23,1,.32,1); }
+.seg button { position: relative; z-index: 1; height: 29px; padding: 0 16px; border: 0; border-radius: 15px; background: none; cursor: pointer;
+  font: 600 14px/29px "Inter", sans-serif; letter-spacing: .01em; color: var(--blue); transition: color .2s; }
+.seg button.on { color: #fff; }
+.seg button:disabled { cursor: default; color: #b9d3fb; }
+.steps { display: flex; gap: 8px; transition: opacity .25s; }
+.steps.hide { opacity: 0; pointer-events: none; }
+.steps button { width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--blue-300); border-radius: 50%; background: #fff; cursor: pointer;
+  font: 600 13px/27px "Inter", sans-serif; color: var(--blue); transition: background .2s, color .2s, border-color .2s, transform .15s cubic-bezier(.23,1,.32,1); }
+.steps button:active, .seg button:active { transform: scale(.97); }
+.steps button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.steps button:disabled { cursor: default; border-color: #dbe7fb; color: #b9d3fb; }
+
+/* the copy: eyebrow, one bold title, a blue line under it, body, a light note */
+.copy { position: absolute; left: 96px; top: 238px; width: 470px; }
+.copy [data-in] { opacity: 0; will-change: transform, opacity; }
+.eyebrow { margin: 0 0 20px; font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+.title { margin: 0; font-size: 72px; line-height: 1; font-weight: 750; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; }
+.blue { margin: 14px 0 0; font-size: 30px; line-height: 1.15; font-weight: 500; letter-spacing: -.015em; color: var(--blue); white-space: nowrap; }
+.body { margin-top: 34px; font-size: 18px; line-height: 1.5; font-weight: 400; color: var(--text); }
+.body p { margin: 0 0 10px; }
+.body b { font-weight: 650; color: var(--ink); }
+.note { margin: 30px 0 0; font-size: 13px; line-height: 1.6; font-weight: 300; color: var(--faint); }
+
+/* the two line phones (30 Gün grammar) */
+.phone { position: absolute; top: 150px; width: 322px; height: 700px; margin: 0; }
+.phone .outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.phone .outline rect { fill: none; stroke: var(--blue); stroke-width: 2; }
+.phone .outline rect.pill { stroke-width: 1.5; }
+.label { position: absolute; left: 0; right: 0; top: -44px; text-align: center; font-size: 15px; letter-spacing: .01em; opacity: 0; }
+.label.today { font-weight: 500; color: var(--muted); }
+.label.touch { font-weight: 700; color: var(--blue); }
+.screen { position: absolute; left: 9px; top: 30px; width: 304px; height: 658px; border-radius: 35px; overflow: hidden; background: #fff; }
+.shot { display: block; width: 304px; height: 658px; opacity: 0; }
+.shot2 { position: absolute; left: 0; top: 0; }
+
+/* Dokunuşla: line UI in app units (390 x 844), scaled to the screen */
+.app { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: scale(.7795); transform-origin: 0 0; background: #fff; overflow: hidden; }
+.app svg .ln { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.app svg .ln.thin { stroke-width: 1.4; }
+.app svg .ln.faint { stroke: #c9dcfb; }
+.app svg .ln.dot { fill: #eaf3ff; }
+.app svg .bar { fill: var(--bar); }
+.hdr { position: absolute; left: 0; top: 0; width: 390px; height: 64px; opacity: 0; }
+.hdr svg { display: block; width: 390px; height: 64px; }
+.kunduz { position: absolute; visibility: hidden; }
+
+/* the manga reaction panel (kit/face/reaction.js grammar: white, ink frame with a cut corner, pop on twos) */
+.panel { position: absolute; left: 1352px; top: 176px; width: 180px; height: 180px; visibility: hidden; background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 89.5% 100%, 0 100%); transform-origin: 0 100%; }
+.panel canvas { position: absolute; left: 0; top: 0; width: 180px; height: 180px; }
+.panel .rays, .panel .over { position: absolute; left: 0; top: 0; width: 180px; height: 180px; overflow: hidden; }
+
+/* ---------- İlkokul 1, Yeni Sohbet ---------- */
+.b41 .greet { position: absolute; left: 40px; top: 156px; width: 310px; text-align: center; opacity: 0;
+  font-size: 27px; line-height: 33px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); }
+.b41 .card { position: absolute; left: 40px; top: 436px; width: 310px; height: 152px; opacity: 0; transform-origin: 50% 50%; }
+.b41 .cardline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b41 .cardline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.b41 .card.sel .cardline rect { fill: #eaf3ff; }
+.b41 .c-ic { position: absolute; left: 24px; top: 30px; width: 46px; height: 46px; }
+.b41 .c-ic * { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.b41 .c-t { position: absolute; left: 84px; top: 30px; font-size: 22px; line-height: 26px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); }
+.b41 .c-s { position: absolute; left: 84px; top: 62px; width: 200px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--muted); }
+.b41 .c-go { position: absolute; right: 22px; bottom: 18px; width: 34px; height: 34px; }
+.b41 .c-go circle { fill: #fff; stroke: var(--blue); stroke-width: 1.6; }
+.b41 .card.sel .c-go circle { fill: var(--blue); }
+.b41 .c-go path { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.b41 .card.sel .c-go path { stroke: #fff; }
+.b41 .ripple { position: absolute; left: 0; top: 0; width: 310px; height: 152px; overflow: visible; pointer-events: none; }
+.b41 .ripple circle { fill: none; stroke: var(--blue); }
+.b41 .composer { position: absolute; left: 16px; top: 730px; width: 358px; height: 98px; opacity: 0; }
+.b41 .composer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b41 .cmp-t { position: absolute; left: 18px; top: 18px; font-size: 16px; font-weight: 400; color: var(--faint); }
+
+/* ---------- İlkokul 2, Soru Sor, fotoğraf geldi: the approved style frame ---------- */
+.b42 .kunduz { left: 125.7px; top: 52.36px; width: 272.61px; height: 256.58px; transform-origin: 50% 195.64px; }
+.b42 .sheet { position: absolute; left: 16px; top: 248px; width: 358px; height: 580px; opacity: 0; transform-origin: 50% 0; }
+.b42 .sheetline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b42 .sheetline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.b42 .sh-title { position: absolute; left: 24px; top: 26px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); }
+.b42 .sh-close { position: absolute; right: 26px; top: 32px; width: 16px; height: 16px; }
+.b42 .sh-close path { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; }
+.b42 .sh-sub { position: absolute; left: 24px; top: 64px; width: 300px; font-size: 15px; line-height: 22px; font-weight: 400; color: var(--muted); }
+.b42 .drop { position: absolute; left: 24px; top: 124px; width: 310px; height: 388px; }
+.b42 .dropline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b42 .dropline rect { fill: var(--blue-50); stroke: var(--blue-300); stroke-width: 2; stroke-dasharray: 7 6; }
+.b42 .drop-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; }
+.b42 .ic-img { width: 40px; height: 40px; margin-bottom: 14px; }
+.b42 .ic-img * { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.b42 .d1 { font-size: 16px; font-weight: 400; color: var(--muted); }
+.b42 .d1 b { font-weight: 650; color: var(--ink); }
+.b42 .d2 { margin-top: 8px; font-size: 13px; font-weight: 400; color: var(--faint); }
+.b42 .d3 { margin-top: 18px; padding: 0 22px; height: 38px; line-height: 35px; border: 1.6px solid var(--blue); border-radius: 19px; font-size: 14.5px; font-weight: 600; color: var(--blue); }
+.b42 .burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.b42 .burst path { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; }
+.b42 .arrived { position: absolute; left: 0; right: 0; top: 528px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 15px; font-weight: 650; color: var(--blue); opacity: 0; }
+.b42 .arrived svg { width: 16px; height: 16px; }
+.b42 .arrived path { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the student's question photo: a paper in a printed-photo frame, line world (4.2 and later beats) */
+.photo { position: absolute; left: 77px; top: 477px; width: 236px; height: 178px; visibility: hidden; transform-origin: 50% 100%; }
+.paper { position: absolute; inset: 0; background: #fbfbf8; border: 7px solid #fff; border-radius: 6px;
+  box-shadow: 0 0 0 1.6px #d3d9e3, 5px 6px 0 1.6px #e8edf4; overflow: hidden; }
+.q-no { position: absolute; left: 14px; top: 11px; font-size: 15px; font-weight: 700; color: #2a2a28; }
+.q-bars { position: absolute; left: 38px; top: 15px; width: 168px; }
+.q-bars i { display: block; height: 6px; margin-bottom: 9px; border-radius: 3px; background: #dcdfe4; }
+.q-pens { position: absolute; left: 40px; top: 66px; width: 72px; height: 47px; }
+.q-pens circle { fill: var(--blue-300); }
+.q-eq { position: absolute; left: 128px; top: 76px; font-family: "Times New Roman", Georgia, serif; font-size: 22px; color: #2a2a28; }
+
+/* ---------- İlkokul 3, Bekleme ---------- */
+.b43 .qthumb { position: absolute; left: 138px; top: 84px; width: 236px; height: 178px; transform: scale(.62); transform-origin: 100% 0; opacity: 0; }
+.b43 .qthumb .photo { left: 0; top: 0; visibility: visible; }
+.b43 .msg { position: absolute; left: 16px; top: 222px; width: 340px; font-size: 16px; line-height: 24px; font-weight: 400; color: var(--text); }
+.b43 .msg p { margin: 0 0 12px; opacity: 0; }
+.b43 .msg b { font-weight: 650; color: var(--ink); }
+.b43 .status { position: absolute; left: 16px; width: 358px; height: 186px; opacity: 0; }
+.b43 .stline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b43 .stline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.b43 .st-row { position: absolute; left: 22px; top: 20px; height: 26px; width: 314px; }
+.b43 .st-dot { position: absolute; left: 0; top: 4px; width: 18px; height: 18px; overflow: visible; }
+.b43 .st-dot circle { fill: var(--blue); }
+.b43 .st-dot .ring { fill: none; stroke: var(--blue); stroke-width: 1.5; }
+.b43 .st-av { position: absolute; left: -4px; top: -1px; width: 28px; height: 28px; overflow: visible; opacity: 0; }
+.b43 .st-av circle { fill: #eaf3ff; stroke: var(--blue); stroke-width: 1.6; }
+.b43 .st-av path { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.b43 .st-t { position: absolute; left: 32px; top: 0; font-size: 15px; line-height: 26px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+.b43 .skel { position: absolute; left: 22px; top: 60px; width: 314px; height: 108px; overflow: hidden; border-radius: 10px; }
+.b43 .skel i { position: absolute; display: block; border-radius: 6px; background: #e6eefb; }
+.b43 .skel .shine { position: absolute; top: 0; bottom: 0; width: 120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); }
+.b43 .composer { position: absolute; left: 16px; top: 730px; width: 358px; height: 98px; opacity: 0; }
+.b43 .composer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b43 .composer .ln { stroke: #c9dcfb; }
+.b43 .cmp-t { position: absolute; left: 18px; top: 18px; font-size: 16px; font-weight: 400; color: #b4b2a9; }
+
+/* ---------- İlkokul 4, Çözüm geldi ---------- */
+.b44 .note1 { position: absolute; left: 16px; top: 84px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--blue); opacity: 0; }
+.b44 .sol { position: absolute; left: 16px; width: 358px; height: 320px; opacity: 0; transform-origin: 50% 0; }
+.b44 .solline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b44 .solline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.b44 .sol-t { position: absolute; left: 20px; top: 16px; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--ink); }
+.b44 .sol-time { position: absolute; right: 20px; top: 17px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.b44 .sol-frame { position: absolute; left: 20px; top: 48px; width: 318px; height: 176px; }
+.b44 .vf { display: block; width: 318px; height: 176px; overflow: visible; }
+.b44 .vf-bg { fill: #fbfbf8; stroke: #d3d9e3; stroke-width: 1.5; }
+.b44 .vf-dots circle { fill: var(--blue-300); }
+.b44 .vf-step { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.b44 .vf-ink { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.b44 .vf-hl { fill: rgba(43, 129, 252, .12); stroke: var(--blue); stroke-width: 1.6; }
+.b44 .vf-t { font: 600 13px "Inter", sans-serif; fill: var(--blue); }
+.b44 .vf-eq { font: 700 24px "Inter", sans-serif; fill: var(--ink); letter-spacing: -.01em; }
+.b44 .tl { position: absolute; left: 0; top: 0; width: 358px; height: 270px; overflow: visible; }
+.b44 .tl-track { fill: var(--bar); }
+.b44 .tl-fill { fill: var(--blue); }
+.b44 .tl-head { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.b44 .mk circle { fill: #fff; stroke: var(--blue-300); stroke-width: 1.6; }
+.b44 .mk text { font: 700 10px "Inter", sans-serif; fill: var(--blue); }
+.b44 .mk.on circle { fill: var(--blue); stroke: var(--blue); }
+.b44 .mk.on text { fill: #fff; }
+.b44 .sol-tags { position: absolute; left: 20px; top: 280px; display: flex; gap: 8px; }
+.b44 .sol-tags span { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--blue-50); font-size: 12.5px; line-height: 24px; font-weight: 500; color: var(--blue); }
+.b44 .shine-clip { position: absolute; inset: 2px; border-radius: 18px; overflow: hidden; pointer-events: none; }
+.b44 .shine { position: absolute; top: -20px; bottom: -20px; left: 0; width: 90px; opacity: 0;
+  background: linear-gradient(90deg, rgba(220, 234, 255, 0), rgba(220, 234, 255, .9), rgba(220, 234, 255, 0)); }
+.b44 .got { position: absolute; left: 16px; top: 700px; width: 358px; height: 56px; opacity: 0; }
+.b44 .got svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b44 .got-line { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.b44 .got-dot { fill: var(--blue); }
+.b44 .got span { position: absolute; left: 0; right: 0; top: 0; line-height: 56px; text-align: center; font-size: 18px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); }
+.b44 .got .ripple circle { fill: none; stroke: var(--blue); stroke-width: 2; }
+.b44 .blue { position: absolute; inset: 0; background: var(--blue); visibility: hidden; }
+.b44 .bl-t { position: absolute; left: 0; right: 0; top: 214px; text-align: center; font-size: 38px; line-height: 44px; font-weight: 750; letter-spacing: -.025em; color: #fff; opacity: 0; }
+.b44 .bl-s { position: absolute; left: 0; right: 0; top: 268px; text-align: center; font-size: 19px; line-height: 24px; font-weight: 500; color: #fff; opacity: 0; }
+.b44 .cheer { position: absolute; }
+
+/* ---------- Ortaokul, Çözüm geldi: the steps visible ---------- */
+.bo .note1 { position: absolute; left: 16px; top: 80px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--blue); opacity: 0; }
+.bo .sol { position: absolute; left: 16px; width: 358px; height: 420px; opacity: 0; }
+.bo .solline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bo .solline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.bo .sol-t { position: absolute; left: 20px; top: 16px; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--ink); }
+.bo .sol-time { position: absolute; right: 20px; top: 17px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; transition: color .2s; }
+.bo .sol-time.jump { color: var(--blue); font-weight: 650; }
+.bo .sol-frame { position: absolute; left: 20px; top: 48px; width: 318px; height: 190px; }
+.bo .vf { display: block; width: 318px; height: 190px; overflow: visible; }
+.bo .vf-bg { fill: #fbfbf8; stroke: #d3d9e3; stroke-width: 1.5; }
+.bo .vf-q rect, .bo .vf-q path { fill: none; stroke: #8a8f98; stroke-width: 1.3; stroke-linejoin: round; }
+.bo .vf-shade { fill: #c9ccd2; }
+.bo .vf-n { font: 600 11px "Inter", sans-serif; fill: var(--blue); transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.bo .vf-ink { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bo .vf-t { font: 600 14px "Inter", sans-serif; fill: var(--blue); opacity: 0; }
+.bo .vf-step { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.bo .vf-fr { font: 700 18px "Inter", sans-serif; fill: var(--ink); }
+.bo .vf-bar { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+.bo .vf-eq { font: 600 18px "Inter", sans-serif; fill: var(--ink); }
+.bo .tl { position: absolute; left: 0; top: 0; width: 358px; height: 420px; overflow: visible; }
+.bo .tl-track, .bo .seg-track { fill: var(--bar); }
+.bo .tl-fill, .bo .seg-fill { fill: var(--blue); }
+.bo .tl-head { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.bo .mk circle { fill: #fff; stroke: var(--blue-300); stroke-width: 1.6; }
+.bo .mk text { font: 700 10px "Inter", sans-serif; fill: var(--blue); }
+.bo .mk.on circle { fill: var(--blue); stroke: var(--blue); }
+.bo .mk.on text { fill: #fff; }
+/* #068 Step indicator: upcoming white with a grey rim, current blue with its number, watched blue with a check */
+.bo .si-c { fill: #fff; stroke: #c9d3e3; stroke-width: 1.6; }
+.bo .si-ring { fill: none; stroke: var(--blue); stroke-width: 1.5; opacity: 0; }
+.bo .si-n { font: 700 12px "Inter", sans-serif; fill: var(--faint); }
+.bo .si-ok { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.bo .si.cur .si-c, .bo .si.done .si-c { fill: var(--blue); stroke: var(--blue); }
+.bo .si.cur .si-n { fill: #fff; }
+.bo .si.done .si-n { visibility: hidden; }
+.bo .si.done .si-ok { visibility: visible; }
+.bo .rip { fill: none; stroke: var(--blue); stroke-width: 2; }
+.bo .si-l { position: absolute; top: 334px; width: 120px; text-align: center; white-space: nowrap; }
+.bo .si-l b { display: block; font-size: 13px; line-height: 17px; font-weight: 650; color: var(--faint); transition: color .2s; }
+.bo .si-l span { display: block; font-size: 12px; line-height: 17px; font-weight: 400; color: var(--faint); }
+.bo .si-l.on b { color: var(--blue); }
+.bo .si-l.on span { color: var(--muted); }
+.bo .sol-tags { position: absolute; left: 20px; top: 380px; display: flex; gap: 8px; white-space: nowrap; }
+.bo .sol-tags span { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--blue-50); font-size: 12.5px; line-height: 24px; font-weight: 500; color: var(--blue); }
+/* #007 Count-up */
+.bo .count { position: absolute; left: 16px; top: 596px; width: 206px; height: 164px; opacity: 0; }
+.bo .cline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bo .cline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.bo .c-l { position: absolute; left: 20px; top: 18px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.bo .c-num { position: absolute; left: 18px; top: 46px; width: 46px; height: 64px; overflow: hidden; }
+.bo .c-roll { transform-origin: 0 75%; }
+.bo .c-roll span { display: block; height: 64px; font-size: 60px; line-height: 64px; font-weight: 750; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bo .c-roll.land span:last-child { color: var(--blue); }
+.bo .c-of { position: absolute; left: 66px; top: 78px; font-size: 20px; line-height: 24px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
+.bo .c-chip { position: absolute; right: 18px; top: 58px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--blue-50);
+  font-size: 14px; line-height: 26px; font-weight: 650; color: var(--blue); opacity: 0; font-variant-numeric: tabular-nums; }
+.bo .c-bar { position: absolute; left: 20px; top: 128px; width: 166px; height: 8px; overflow: visible; }
+
+/* ---------- Lise · YKS, Çözüm geldi: calm and fast, no mascot ---------- */
+.bl .msg { position: absolute; left: 16px; top: 186px; width: 250px; font-size: 16px; line-height: 24px; font-weight: 400; color: var(--text); }
+.bl .msg p { margin: 0; opacity: 0; }
+.bl .msg b { font-weight: 650; color: var(--ink); }
+.bl .sol { position: absolute; left: 16px; width: 358px; height: 420px; opacity: 0; }
+.bl .solline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bl .solline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.bl .sol-t { position: absolute; left: 20px; top: 16px; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--ink); }
+.bl .skel { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; }
+.bl .skel i { position: absolute; display: block; background: #e6eefb; }
+.bl .skel .shine { position: absolute; top: 0; bottom: 0; width: 120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); }
+.bl .content { position: absolute; inset: 0; opacity: 0; }
+.bl .sol-time { position: absolute; right: 20px; top: 17px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bl .tl { position: absolute; left: 0; top: 0; width: 358px; height: 420px; overflow: visible; }
+.bl .tl-track { fill: var(--bar); }
+.bl .tl-fill { fill: var(--blue); }
+.bl .tl-head { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.bl .mk path { fill: var(--blue); stroke: var(--blue); stroke-width: 1.4; stroke-linejoin: round; }
+.bl .mk { opacity: 0; }
+/* Kunspector's moment comment: a time pill, the line, a drawing mark; the answer tied to the same moment */
+.bl .com { position: absolute; left: 20px; top: 286px; width: 318px; height: 40px; display: flex; align-items: center; gap: 10px; opacity: 0; white-space: nowrap; }
+.bl .com .pill { height: 24px; padding: 0 9px; border-radius: 12px; background: var(--blue); font-size: 12.5px; line-height: 24px; font-weight: 650; color: #fff; font-variant-numeric: tabular-nums; }
+.bl .com b { font-size: 16px; line-height: 22px; font-weight: 650; color: var(--ink); letter-spacing: -.01em; }
+.bl .com .pen { margin-left: auto; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--blue); }
+.bl .rep { position: absolute; left: 20px; top: 336px; width: 318px; padding-left: 14px; border-left: 2px solid var(--blue-100); opacity: 0; }
+.bl .rep .who { display: block; font-size: 12px; line-height: 16px; font-weight: 650; color: var(--blue); letter-spacing: .02em; }
+.bl .rep p { margin: 4px 0 0; font-size: 14.5px; line-height: 21px; font-weight: 400; color: var(--text); }
+/* #161 the shared element: the student's photo, then the video frame */
+.bl .vt { position: absolute; width: 318px; height: 180px; transform-origin: 0 0; opacity: 0; }
+.bl .vt .paper { position: absolute; inset: 0; background: #fbfbf8; border: 1.5px solid #d3d9e3; border-radius: 12px; box-shadow: none; }
+.bl .q { position: absolute; inset: 0; }
+.bl .q-no { position: absolute; left: 16px; top: 14px; font-size: 16px; font-weight: 700; color: #2a2a28; }
+.bl .q-bars { position: absolute; left: 42px; top: 19px; }
+.bl .q-bars i { display: block; height: 7px; margin-bottom: 9px; border-radius: 4px; background: #dcdfe4; }
+.bl .q-tab { position: absolute; left: 24px; top: 72px; width: 270px; height: 92px; overflow: visible; }
+.bl .q-tab path { fill: none; stroke: #b9bec7; stroke-width: 1.2; }
+.bl .q-tab text { font: 600 14px "Inter", sans-serif; fill: #2a2a28; text-anchor: middle; }
+.bl .hw { position: absolute; inset: 0; }
+.bl .hw-r { position: absolute; left: 40px; height: 30px; white-space: nowrap; }
+.bl .hw-r span { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; color: #2a2a28; font-variant-numeric: tabular-nums; }
+.bl .draw { position: absolute; inset: 0; width: 318px; height: 180px; overflow: visible; }
+.bl .draw path { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.bl .draw circle { fill: none; stroke: var(--blue); stroke-width: 2; }
+/* #007 the net */
+.bl .scroll { position: absolute; inset: 0; }
+.bl .composer { position: absolute; left: 16px; top: 730px; width: 358px; height: 98px; opacity: 0; }
+.bl .composer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bl .composer .ln { stroke: #c9dcfb; }
+.bl .cmp-t { position: absolute; left: 18px; top: 18px; font-size: 16px; font-weight: 400; color: #b4b2a9; }
+.bl .net { position: absolute; left: 16px; top: 682px; width: 358px; height: 112px; opacity: 0; }
+.bl .nline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bl .nline rect { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.bl .n-l { position: absolute; left: 20px; top: 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.bl .n-v { position: absolute; left: 18px; top: 38px; font-size: 44px; line-height: 50px; font-weight: 750; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; transform-origin: 0 75%; }
+.bl .n-v.land { color: var(--blue); }
+.bl .n-chip { position: absolute; right: 20px; top: 46px; height: 28px; padding: 0 11px; border-radius: 14px; background: var(--blue-50); font-size: 15px; line-height: 28px; font-weight: 650; color: var(--blue); opacity: 0; font-variant-numeric: tabular-nums; }
+.bl .n-s { position: absolute; left: 20px; top: 88px; font-size: 12.5px; line-height: 16px; font-weight: 300; color: var(--faint); }

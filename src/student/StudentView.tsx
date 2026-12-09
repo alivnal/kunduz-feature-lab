@@ -15,15 +15,20 @@ import { AUTO_TUTOR_KEY, setLevel, useFlags, useLevel } from "../lib/settings";
 import { AskSheet } from "./AskSheet";
 import { DesktopAside, LabBar, LabPanel } from "./Lab";
 import { Thread } from "./Thread";
+import { type Kun, OfflineError, OpenLoader, useKun } from "../states/States";
 import { WelcomeKun } from "./welcomeKun";
 
-export function StudentView() {
+export function StudentView({ openAsk = false }: { openAsk?: boolean }) {
   const { state, online, loaded } = useLab();
   const level = useLevel();
   const flags = useFlags(level);
   const understoodList = useUnderstood();
   const autoTutor = useLocal<boolean>(AUTO_TUTOR_KEY, false);
-  const [askOpen, setAskOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(openAsk);
+  // Opened as "#/soru" (the Durumlar page): Soru Sor is open; the address goes back to "#/" without a new entry.
+  useEffect(() => {
+    if (openAsk) history.replaceState(null, "", "#/");
+  }, [openAsk]);
   const [labOpen, setLabOpen] = useState(false);
   const [arrived, setArrived] = useState<Set<string>>(new Set());
   const [celebrate, setCelebrate] = useState<{ x: number; y: number; answer: string } | null>(null);
@@ -33,6 +38,9 @@ export function StudentView() {
   const seen = useRef<{ status: Map<string, string>; answers: Set<string>; ready: boolean }>({ status: new Map(), answers: new Set(), ready: false });
 
   const bigKunduz = flags.kunduz && level === "ilk";
+  const stateKun = useKun(bigKunduz);
+  // The chat shows once the store has come and the open loader, if it showed, has finished (OpenWait).
+  const [opened, setOpened] = useState(false);
   const understoodIds = useMemo(() => new Set(understoodList.map((u) => u.qid)), [understoodList]);
 
   // Sheets load per moment and are released after (Ali, 8 Dec 2026, memory option A; round 1 live check problem 3 had
@@ -134,8 +142,9 @@ export function StudentView() {
         <main className="phone" aria-label="Kunduz öğrenci uygulaması">
           <AppHeader title={lastSolved ? solutionById(lastSolved.solutionId)?.title : undefined} />
           <div className="chat">
-            {loaded && state.questions.length === 0 && <Welcome kunduz={bigKunduz} ilk={level === "ilk"} onAsk={() => setAskOpen(true)} />}
-            {state.questions.map((q, i) => (
+            {!opened && <OpenWait loaded={loaded} kun={stateKun} onOpen={() => setOpened(true)} />}
+            {opened && state.questions.length === 0 && <Welcome kunduz={bigKunduz} ilk={level === "ilk"} onAsk={() => setAskOpen(true)} />}
+            {opened && state.questions.map((q, i) => (
               <div key={q.id} id={`q-${q.id}`} className="thread-wrap">
                 <Thread q={q} comments={state.comments.filter((c) => c.questionId === q.id)} flags={flags} ilk={level === "ilk"} lise={level === "lise"}
                   bigKunduz={bigKunduz} latest={i === state.questions.length - 1} arrived={arrived.has(q.id) || fresh.includes(q.id)}
@@ -143,11 +152,11 @@ export function StudentView() {
                   onUnderstood={(at) => onUnderstood(q.id, at)} />
               </div>
             ))}
-            {showProgress && (
+            {opened && showProgress && (
               <Progress level={level}
                 side={small && smallCheer > 0 ? <div className="cheer-small" key={smallCheer}><Sprite name="kunduz-cheer-small" scale={0.5} /></div> : undefined} />
             )}
-            {!showProgress && small && smallCheer > 0 && (
+            {opened && !showProgress && small && smallCheer > 0 && (
               <div className="cheer-small solo" key={smallCheer}><Sprite name="kunduz-cheer-small" scale={0.5} /></div>
             )}
             <div ref={endRef} />
@@ -163,7 +172,7 @@ export function StudentView() {
   );
 }
 
-function AppHeader({ title }: { title?: string }) {
+export function AppHeader({ title }: { title?: string }) {
   return (
     <header className="app-h">
       <svg viewBox="0 0 64 64" aria-hidden>
@@ -174,6 +183,35 @@ function AppHeader({ title }: { title?: string }) {
       <span className="app-h-t">{title ?? "Yeni Sohbet"}</span>
     </header>
   );
+}
+
+/**
+ * Before the store has come (the states set, 9 Dec 2026): nothing for 250 ms (a quick load never flashes it), then the
+ * open loader; when it has not come in 6 s (the server is down at open), the no-connection state. When the store comes
+ * after the eyes loader showed (Ortaokul, Lise · YKS), their pupils come to the centres and blink, then the chat opens.
+ */
+function OpenWait({ loaded, kun, onOpen }: { loaded: boolean; kun: Kun; onOpen: () => void }) {
+  const [phase, setPhase] = useState<"none" | "load" | "down" | "done">("none");
+  const open = useRef(onOpen);
+  open.current = onOpen;
+  useEffect(() => {
+    if (loaded) return;
+    const a = window.setTimeout(() => setPhase("load"), 250);
+    const b = window.setTimeout(() => setPhase("down"), 6000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [loaded]);
+  useEffect(() => {
+    if (!loaded) return;
+    if (phase === "load" && kun === "mark" && !reducedMotion()) {
+      setPhase("done");
+      const t = window.setTimeout(() => open.current(), 700);
+      return () => clearTimeout(t);
+    }
+    if (phase !== "done") open.current();
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (phase === "none") return null;
+  if (phase === "down") return <OfflineError kun={kun} onRetry={() => location.reload()} />;
+  return <OpenLoader kun={kun} done={phase === "done"} />;
 }
 
 const IDLE_SHEET = ["kunduz-idle"] as const;
@@ -236,10 +274,12 @@ function ripple(e: React.PointerEvent<HTMLElement>) {
  * The bar at the bottom. A toast shows inside it for its 2.6 s, in place of "Sorunun fotoğrafını gönder…", so it covers
  * no card (round 2 A2; above the bar, round 1 fix 8, it covered the bottom of the card there).
  */
-function Composer({ onAsk, toast }: { onAsk: () => void; toast: string | null }) {
+export function Composer({ onAsk, toast }: { onAsk: () => void; toast: string | null }) {
   return (
     <div className="composer">
       <button type="button" className="cmp" onClick={onAsk}>
+        {/* One light passes once over the field when the chat opens (the states set, 9 Dec 2026); still under reduced motion. */}
+        <span className="cmp-sheen" aria-hidden><i /></span>
         <span className="cmp-slot" aria-live="polite">
           {toast ? <span className="cmp-t toast" key={toast}>{toast}</span> : <span className="cmp-t">Sorunun fotoğrafını gönder…</span>}
         </span>

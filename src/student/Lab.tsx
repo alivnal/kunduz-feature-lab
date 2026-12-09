@@ -85,6 +85,7 @@ export function LabPanel({ level, onClose }: { level: Level; onClose: () => void
         )}
         <div className="lab-links">
           <a className="btn ghost" href="#/egitmen" target="_blank" rel="noreferrer">Eğitmen görünümünü aç</a>
+          <a className="btn ghost" href="#/durumlar">Durumlar</a>
           {confirmReset ? (
             <span className="confirm">
               Tüm sorular, yorumlar ve her cihazdaki sayaç silinsin mi?
@@ -154,7 +155,11 @@ export function DesktopAside() {
           arasında canlı bağlantı yok; telefonda tek başına denemek için Lab panelinden <b>Otomatik eğitmen</b>'i aç.
         </p>
       )}
-      <a className="btn primary" href="#/egitmen" target="_blank" rel="noreferrer">Eğitmen görünümünü aç</a>
+      <div className="aside-links">
+        <a className="btn primary" href="#/egitmen" target="_blank" rel="noreferrer">Eğitmen görünümünü aç</a>
+        {/* The states set (9 Dec 2026): reachable from the main page during the presentation (Ali). */}
+        <a className="btn ghost" href="#/durumlar">Durumlar</a>
+      </div>
       <PhoneLink compact />
       <Credit />
     </aside>

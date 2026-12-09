@@ -3,7 +3,7 @@
 // the module's ilk.3 and ilk.4 takes (round 2 C2): a nod when the tutor is found, a nod at each of the solution's
 // markers. On Lise · YKS the solution arrives through the module's #161 view transition (round 2 C1).
 // © 2026 Ali Unal, https://github.com/alivnal
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { solutionById } from "../../shared/solutions";
 import type { MomentComment, Question } from "../../shared/types";
 import { type Nod, waitFrame, watchFrame } from "../features/beats";
@@ -12,6 +12,7 @@ import { hhmm } from "../lib/format";
 import type { Feature } from "../lib/levels";
 import { sampleById } from "../lib/samples";
 import { SolutionCard } from "../player/SolutionCard";
+import { SentTick, SolutionFailed, useKun } from "../states/States";
 import { QuestionPhoto } from "./QuestionPaper";
 
 export function Thread({ q, comments, flags, ilk, lise, bigKunduz, latest, arrived, shareScroll, understood, onUnderstood }: {
@@ -36,6 +37,7 @@ export function Thread({ q, comments, flags, ilk, lise, bigKunduz, latest, arriv
   const topic = solutionById(sample?.solutionId)?.topic ?? solution?.topic;
   const kun = bigKunduz && latest;
   const solved = q.status === "solved" && !!solution;
+  const failKun = useKun(kun);
 
   // Sheets per moment (Ali, 8 Dec 2026, memory option A): a question sent loads the wait take and, ahead of the solution,
   // the watch take; a solution arrived keeps watch and loads the cheer and its close-up ahead of "Şimdi anladım". Each is
@@ -52,20 +54,25 @@ export function Thread({ q, comments, flags, ilk, lise, bigKunduz, latest, arriv
   }, [q.status]);
   const nods = useRef<Nod[]>([]);
   const meRef = useRef<HTMLDivElement>(null);
+  // The sent tick draws itself only for a question that has just gone out from this page (state() runs once on mount).
+  const [fresh] = useState(() => Date.now() - q.createdAt < 4000);
   const beats = useMemo(() => (ilk && solution ? solution.steps.map((s) => s.start) : undefined), [ilk, solution]);
 
   return (
     <article className="thread" aria-label="Soru">
       <div className="me" ref={meRef}>
         <QuestionPhoto q={q} />
-        <span className="me-time">{hhmm(q.createdAt)}</span>
+        <span className="me-time">{hhmm(q.createdAt)}<SentTick fresh={fresh} /></span>
       </div>
       <div className="kai">
         {topic ? <p>Sorunun konusunu belirledim: <b>{topic}</b>.</p> : <p>Sorunun fotoğrafını aldım.</p>}
         <p>Sorunu en uygun eğitmene ilettim. Çözüm gelince haber vereceğim.</p>
       </div>
 
-      {!solved || !solution ? (
+      {q.status === "solved" && !solution ? (
+        // A solved question whose solution this app cannot play (an unknown id): the state, not an endless wait.
+        <SolutionFailed kun={failKun} onRetry={() => location.reload()} />
+      ) : !solved || !solution ? (
         <>
           {kun && <Ledge name="kunduz-wait" ready={waitReady} drive={(now, t0) => waitFrame(now, t0, foundAt.current)} />}
           <StatusCard solving={q.status === "solving"} />

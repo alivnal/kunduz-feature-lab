@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { upTo } from "../states/States";
 import { alphaMask, frameAt, maskHit, MOMENTS, onceFrame, sheetFrame, SHEETS, type SheetName } from "./Sprite";
 
 /** Width and height from a WebP file's header (VP8L or VP8X). */
@@ -136,6 +137,7 @@ describe("Kunduz never loops (Ali, 8 Dec 2026: \"zoltar gibi interactive olmalı
   });
   const src = files(fileURLToPath(new URL("..", import.meta.url))).map((p) => ({ p, s: readFileSync(p, "utf8") }));
   /** Each <Sprite ...> and <Ledge ...> element's opening tag, with the file it is in. */
+  const inStates = (p: string) => /[\\/]states[\\/]/.test(p);
   const tags = (el: string) => src.flatMap(({ p, s }) => [...s.matchAll(new RegExp(`<${el}\\s[^>]*?/?>`, "gs"))].map((m) => ({ p, tag: m[0] })));
 
   it("the Sprite has no loop mode at all", () => {
@@ -146,19 +148,36 @@ describe("Kunduz never loops (Ali, 8 Dec 2026: \"zoltar gibi interactive olmalı
   });
 
   it("every İlkokul Kunduz on a card's edge (wave and idle, wait, watch) is driven by real events", () => {
-    const ledges = tags("Ledge");
+    // The states set (src/states, 9 Dec 2026) is checked on its own, below.
+    const ledges = tags("Ledge").filter(({ p }) => !inStates(p));
     expect(ledges.map((l) => /name="([^"]+)"/.exec(l.tag)?.[1]).sort()).toEqual(["kunduz-wait", "kunduz-watch", "kunduz-wave"]);
     for (const l of ledges) expect(l.tag).toMatch(/\bdrive=\{/);
   });
 
   it("every other Kunduz sprite is driven (Soru Sor's peek and panel) or a take that plays once (the cheers)", () => {
-    const sprites = tags("Sprite").filter(({ p }) => !/[\\/]Sprite\.tsx$/.test(p));
+    const sprites = tags("Sprite").filter(({ p }) => !/[\\/]Sprite\.tsx$/.test(p) && !inStates(p));
     expect(sprites.length).toBeGreaterThanOrEqual(5);
     for (const { tag } of sprites) {
       const name = /name="([^"]+)"/.exec(tag)?.[1];
       if (/\bdrive=\{/.test(tag)) expect(["kunduz-peek", "kunduz-panel"]).toContain(name);
       else expect(["kunduz-cheer", "kunduz-cheer-panel", "kunduz-cheer-small"]).toContain(name);
     }
+  });
+});
+
+describe("the states set (9 Dec 2026): Kunduz plays a take once up to a frame and holds it", () => {
+  const states = readFileSync(fileURLToPath(new URL("../states/States.tsx", import.meta.url)), "utf8");
+  it("every Kunduz there is driven by upTo", () => {
+    const els = [...states.matchAll(/<(Ledge|Sprite)\s[^>]*?\/?>/gs)].map((m) => m[0]);
+    expect(els.length).toBeGreaterThanOrEqual(2);
+    for (const t of els) expect(t).toMatch(/\bdrive=\{upTo\((\d+|to)\)\}/);
+  });
+  it("upTo runs forward to its frame and stays there (never a loop)", () => {
+    const d = upTo(28);
+    const frames = [0, 500, 1000, 1166, 2000, 10000, 60000].map((ms) => d(1000 + ms, 1000));
+    expect(frames.slice(0, 3)).toEqual([0, 12, 24]);
+    for (let i = 1; i < frames.length; i++) expect(frames[i]).toBeGreaterThanOrEqual(frames[i - 1]);
+    expect(frames.slice(4)).toEqual([28, 28, 28]);
   });
 });
 

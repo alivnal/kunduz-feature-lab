@@ -32,3 +32,15 @@ export function setFlag(level: Level, key: Feature, on: boolean) {
 export const resetFlags = (level: Level) => writeLocal(flagsKey(level), null);
 
 export const hasOverrides = (level: Level) => Object.keys(readLocal<Overrides>(flagsKey(level), {})).length > 0;
+
+/**
+ * The states' look where the line beaver is not (Ortaokul, Lise · YKS): "logo", Kunduz's eyes from the logo inside the drawings (Ali,
+ * 9 Dec 2026: "kunduz logosuyla ve kimlikle ... öyle bir versiyon deneyelim"), or "plain", the drawings alone (the first
+ * version, kept beside it). Switched on the Durumlar page; this device only.
+ */
+export type StateLook = "logo" | "plain";
+const STATE_LOOK_KEY = "kfl.stateLook";
+export function useStateLook(): StateLook {
+  return useLocal<StateLook>(STATE_LOOK_KEY, "logo") === "plain" ? "plain" : "logo";
+}
+export const setStateLook = (l: StateLook) => writeLocal(STATE_LOOK_KEY, l === "logo" ? null : l);

@@ -10,6 +10,7 @@ import { sampleById } from "../lib/samples";
 import { SolutionCard } from "../player/SolutionCard";
 import { Credit } from "../student/Lab";
 import { QuestionPhoto } from "../student/QuestionPaper";
+import { NoQuestion, useKun } from "../states/States";
 import { autoOpen, type Seen } from "./autoOpen";
 
 /** Wide screens show the list and the open question side by side; phones show one at a time. */
@@ -28,6 +29,7 @@ const STATUS: Record<Question["status"], string> = { waiting: "Bekliyor", solvin
 
 export function TutorView() {
   const { state, online, loaded } = useLab();
+  const noqKun = useKun(false);
   const [sel, setSel] = useState<string | null>(null);
   // The tutor is writing an answer to a moment comment or drawing on the frame (SolutionCard): nothing opens by itself.
   const [busy, setBusy] = useState(false);
@@ -65,7 +67,7 @@ export function TutorView() {
       </header>
       <div className={`tutor-b${q ? " has-sel" : ""}`}>
         <nav className="qlist" aria-label="Sorular">
-          {loaded && questions.length === 0 && <p className="empty">Henüz soru yok. Öğrenci telefondan bir soru gönderdiğinde burada belirir.</p>}
+          {loaded && questions.length === 0 && <NoQuestion who="tutor" kun={noqKun} />}
           <ul>
             {questions.map((x) => {
               const open_ = state.comments.filter((c) => c.questionId === x.id && waitsForTutor(c)).length;

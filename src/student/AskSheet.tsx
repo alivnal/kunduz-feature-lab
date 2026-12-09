@@ -4,11 +4,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Level } from "../../shared/types";
 import { MOMENTS, Sprite, useSheets } from "../features/Sprite";
-import { api, photoToDataUrl } from "../lib/api";
+import { api, NETWORK_ERROR, photoToDataUrl } from "../lib/api";
 import { reducedMotion } from "../lib/format";
 import { levelLabel } from "../lib/levels";
 import { samplesFor } from "../lib/samples";
 import { AskBeat, PANEL_RAYS, PANEL_SCALE, PEEK_ABOVE, PEEK_SCALE } from "./askBeat";
+import { OfflineError, SendFailed, SendingLoader, useKun } from "../states/States";
 import { SamplePaper } from "./QuestionPaper";
 
 type Pick = { kind: "sample"; id: string } | { kind: "photo"; src: string };
@@ -29,6 +30,16 @@ export function AskSheet({ level, kunduz, onClose, onSent }: { level: Level; kun
   const sheet = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // A send that takes longer than 300 ms shows the sending state (a quick one on the dev server never flashes it).
+  const [slow, setSlow] = useState(false);
+  // İlkokul's own Kunduz is on the dialog's edge already (round 2 C3): the states in it show nobody there; elsewhere Kunduz's eyes (Gözler) or nobody.
+  const markOrNone = useKun(false);
+  const stateKun = kunduz ? "none" : markOrNone;
+  useEffect(() => {
+    if (!busy) return setSlow(false);
+    const t = window.setTimeout(() => setSlow(true), 300);
+    return () => clearTimeout(t);
+  }, [busy]);
   const [pick, setPick] = useState<Pick | null>(null);
   const [minH, setMinH] = useState<number | undefined>(undefined);
   const beat = useMemo(() => (kunduz && level === "ilk" ? new AskBeat(reducedMotion()) : null), [kunduz, level]);
@@ -125,7 +136,18 @@ export function AskSheet({ level, kunduz, onClose, onSent }: { level: Level; kun
               <svg viewBox="0 0 16 16" aria-hidden><path d="M3 3l10 10M13 3L3 13" /></svg>
             </button>
           </div>
-          {pick ? (
+          {pick && err ? (
+            // The POST failed (9 Dec 2026, the states set): no connection, or the server said no; the photo stays picked.
+            err === NETWORK_ERROR ? (
+              <OfflineError kun={stateKun} onRetry={send}>
+                <button type="button" className="btn ghost" onClick={back}>Değiştir</button>
+              </OfflineError>
+            ) : (
+              <SendFailed kun={stateKun} message={err} onRetry={send} onBack={back} />
+            )
+          ) : pick && slow ? (
+            <SendingLoader kun={stateKun} />
+          ) : pick ? (
             <>
               <p className="sheet-sub">Doğru soru mu? Gönder, eğitmen adım adım çözsün.</p>
               <div className={`ask-drop${beat ? "" : " on"}`}>
@@ -170,7 +192,7 @@ export function AskSheet({ level, kunduz, onClose, onSent }: { level: Level; kun
           )}
           <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
           <input ref={gal} type="file" accept="image/*" hidden onChange={onFile} />
-          {err && <p className="err">{err}</p>}
+          {err && !pick && <p className="err">{err}</p>}
         </div>
       </div>
       {beat && pick && (

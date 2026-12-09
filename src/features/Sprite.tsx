@@ -315,7 +315,7 @@ export function Sprite({ name, also, scale = 0.5, paused = false, drive, still: 
  * have loaded (`ready`), so he never rises as an empty canvas; the box keeps its height meanwhile.
  */
 export function Ledge({ name, also, scale = 0.42, align = "center", drive, ready = true, children }: {
-  name: "kunduz-wave" | "kunduz-wait" | "kunduz-watch"; also?: readonly SheetName[]; scale?: number; align?: "center" | "right";
+  name: "kunduz-wave" | "kunduz-wait" | "kunduz-watch" | "kunduz-peek"; also?: readonly SheetName[]; scale?: number; align?: "center" | "right";
   /** The take's frame on real events (Sprite's `drive`). */
   drive: Drive;
   ready?: boolean;

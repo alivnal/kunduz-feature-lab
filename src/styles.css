@@ -1,0 +1,535 @@
+/* Kunduz feature lab. The campaign line world (ep01, ep02, 30 Gün): white, Kunduz blue lines, Inter. Mobile first.
+   © 2026 Ali Unal, https://github.com/alivnal */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* ---------- type and layout system (8 Dec 2026, type pass) ----------
+   From the films' own tokens (ep01/ep02 src/brand/tokens.ts, 30 Gün src/config/theme.ts): two to three weights, the
+   hierarchy from size jumps and colour, tight tracking on large sizes, tabular figures, one left edge.
+   Sizes, the only five in this file (iOS-like steps, each 1.2-2x the next):
+     display 44  the net, the week count, "Şimdi anladım!", the page title on a wide screen
+     title   22  a card's or a sheet's title, the welcome greeting
+     body    16  what is read: the tutor's lines, comments, answers, buttons, list items
+     small   13  labels, meta, times, chips, tags, pills, hints
+     micro   11  the timeline's step digits, the step indicator's formulas
+   Weights, the only three: 600 titles, numbers and a moment's line (the films' "line" role); 500 labels, buttons,
+   links, chips; 400 text and meta. A closed moment's line drops to 400.
+   Placement rules:
+     - One left edge per card: its content starts at the card's 16 px inset; headers and rows carry no extra indent
+       (a reply's thread line is the one indent).
+     - Labels and meta sit in small or micro, in muted colour (or blue for the tutor), never 600.
+     - Numbers (net, counter) use display, 600, tabular figures; deltas are small 600.
+     - Buttons and links: one weight, 500.
+     - No uppercase tracked eyebrows: a label is sentence case, small 500.
+   Spacing: a 4 / 8 px scale (--sp-*). The question-paper drawing's text (.pp-*) is in SVG units, not on this scale. */
+:root {
+  --fs-display: 44px;
+  --fs-title: 22px;
+  --fs-body: 16px;
+  --fs-small: 13px;
+  --fs-micro: 11px;
+  --w-text: 400;
+  --w-label: 500;
+  --w-head: 600;
+  --tr-display: -.035em;
+  --tr-title: -.02em;
+  --tr-body: -.011em;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  --blue: #2b81fc;
+  --blue-300: #8ec5ff;
+  --blue-100: #dbeafe;
+  --blue-50: #f3f8ff;
+  --ink: #2a2a2a; /* the films' ink */
+  --text: #2a2a2a;
+  --muted: #646a70; /* ep01's mute, 5.1:1 on white */
+  --faint: #8a93a3; /* 30 Gün's muted */
+  --bar: #e3ecfa;
+  --hair: #eef2f8;
+  --line-soft: #dbe7fb;
+  --bar-h: 56px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: "Inter", system-ui, sans-serif; font-size: var(--fs-body); font-weight: var(--w-text); letter-spacing: var(--tr-body); color: var(--ink);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; letter-spacing: inherit; color: inherit; touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.eyebrow { margin: 0; font-size: var(--fs-small); font-weight: var(--w-label); color: var(--blue); }
+.err { margin: 8px 0 0; font-size: var(--fs-small); color: #c0392b; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 22px; border: 1.5px solid transparent;
+  font-size: var(--fs-body); font-weight: var(--w-label); text-decoration: none; white-space: nowrap; transition: transform .15s cubic-bezier(.23,1,.32,1), background .2s, color .2s; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.ghost { background: #fff; color: var(--blue); border-color: var(--blue); }
+.btn.ghost.on { background: var(--blue); color: #fff; }
+.btn.danger { background: #d92d20; color: #fff; }
+.btn.sm { height: 34px; padding: 0 14px; font-size: var(--fs-small); }
+.btn:disabled { opacity: .45; }
+.link { padding: 6px 2px; border: 0; background: none; color: var(--blue); font-size: var(--fs-small); font-weight: var(--w-label); text-decoration: none; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid #d6e2f5; border-radius: 12px; background: #fff;
+  font: var(--w-text) var(--fs-body)/1.4 "Inter", sans-serif; letter-spacing: var(--tr-body); color: var(--ink); resize: vertical; }
+.input::placeholder { color: var(--faint); }
+.input:focus { outline: none; border-color: var(--blue); }
+
+/* ---------- shell: the lab bar on top, the phone column ---------- */
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.labbar { position: sticky; top: 0; z-index: 20; height: var(--bar-h); display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  background: rgba(255,255,255,.94); border-bottom: 1px solid var(--hair); backdrop-filter: blur(8px); }
+.seg { position: relative; flex: 1; max-width: 400px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); height: 38px; padding: 3px;
+  border: 1.5px solid var(--blue); border-radius: 19px; }
+.seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 15px; background: var(--blue);
+  transform: translateX(calc(var(--i) * 100%)); transition: transform .32s cubic-bezier(.23,1,.32,1); }
+.seg button { position: relative; z-index: 1; border: 0; border-radius: 15px; background: none; padding: 0 4px; white-space: nowrap;
+  font-size: var(--fs-small); font-weight: var(--w-label); letter-spacing: 0; color: var(--blue); transition: color .2s; }
+.seg button.on { color: #fff; }
+.lab-btn { position: relative; flex: none; width: 40px; height: 40px; border: 1.5px solid var(--blue); border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.lab-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linecap: round; }
+.lab-btn .dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: #c9ccd2; border: 2px solid #fff; }
+.lab-btn .dot.on { background: #12b76a; }
+
+.stage { flex: 1; display: flex; justify-content: center; align-items: flex-start; gap: 56px; }
+.phone { position: relative; width: 100%; max-width: 430px; height: calc(100dvh - var(--bar-h)); display: flex; flex-direction: column; background: #fff; overflow: hidden; }
+.aside { display: none; }
+
+/* the app's line header (app.kunduz.com geometry) */
+.app-h { flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding-right: 16px; border-bottom: 1px solid var(--hair); }
+.app-h svg { flex: none; width: 64px; height: 64px; margin-top: 2px; }
+.app-h .ln { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.app-h .ln.thin { stroke-width: 1.4; }
+.app-h .ln.faint { stroke: #c9dcfb; }
+.app-h-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); font-weight: var(--w-head); color: var(--ink); }
+
+.chat { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 18px; scroll-padding-top: 8px; }
+.thread-wrap { scroll-margin-top: 8px; }
+.thread { display: flex; flex-direction: column; gap: 12px; }
+.card { position: relative; border: 2px solid var(--blue); border-radius: 20px; background: #fff; padding: var(--sp-4); }
+
+/* the student's question photo */
+.me { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.me-time { font-size: var(--fs-small); font-weight: var(--w-text); color: var(--faint); font-variant-numeric: tabular-nums; }
+.photo { position: relative; flex: none; }
+.photo.sm { width: 148px; height: 103px; }
+.photo.xs { width: 84px; height: 58px; }
+.photo.lg { width: 100%; max-width: 380px; aspect-ratio: 236 / 164; }
+.photo .paper { position: absolute; inset: 0; background: #fbfbf8; border: 5px solid #fff; border-radius: 6px; box-shadow: 0 0 0 1.6px #d3d9e3, 4px 5px 0 1.6px #e8edf4; overflow: hidden; }
+.photo .paper svg { display: block; width: 100%; height: 100%; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1.5px solid #d3d9e3; background: #fbfbf8; }
+/* the question paper drawing: sizes are SVG units of the paper, not screen type */
+.pp-no { font: 600 15px "Inter", sans-serif; fill: #2a2a28; }
+.pp-bar { fill: #dcdfe4; }
+.pp-shade { fill: #c9ccd2; }
+.pp-line { fill: none; stroke: #8a8f98; stroke-width: 1.3; stroke-linejoin: round; }
+.pp-t { font: 600 10.5px "Inter", sans-serif; fill: #2a2a28; }
+.pp-eq { font: 600 17px "Inter", sans-serif; fill: #2a2a28; }
+.pp-dot { fill: var(--blue-300); }
+
+.kai p { margin: 0 0 8px; font-size: var(--fs-body); line-height: 24px; font-weight: var(--w-text); color: var(--text); }
+.kai p:last-child { margin: 0; }
+.kai b { font-weight: var(--w-head); color: var(--ink); }
+.note1 { margin: 0; font-size: var(--fs-body); line-height: 20px; font-weight: var(--w-label); color: var(--blue); }
+.note1.flat { margin-bottom: -2px; }
+
+/* Kunduz on a card's edge */
+.ledge { position: relative; overflow: hidden; margin-bottom: -14px; z-index: 1; pointer-events: none; }
+.ledge-kun { position: absolute; top: 0; left: 50%; transform: translateX(-50%); animation: ledge-rise .7s cubic-bezier(.34,1.56,.64,1) both; }
+.ledge-right .ledge-kun { left: auto; right: 4px; transform: none; animation-name: ledge-rise-r; }
+.ledge .note1 { position: absolute; left: 0; bottom: 22px; max-width: 52%; }
+@keyframes ledge-rise { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+@keyframes ledge-rise-r { from { transform: translateY(100%); } to { transform: none; } }
+
+/* waiting: #125 pulse, #069 skeleton */
+.status { padding: var(--sp-4); }
+.st-row { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+.st-row b { font-size: var(--fs-body); font-weight: var(--w-label); color: var(--blue); animation: st-in .35s ease both; }
+.st-dot { position: relative; width: 18px; height: 18px; flex: none; }
+.st-dot::before, .st-dot i { content: ""; position: absolute; left: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+.st-dot i { background: none; border: 1.5px solid var(--blue); left: 2px; top: 2px; width: 14px; height: 14px; animation: pulse 1.2s ease-out infinite; }
+.st-av { width: 28px; height: 28px; flex: none; animation: pop .45s cubic-bezier(.34,1.8,.64,1) both; }
+.st-av circle { fill: #eaf3ff; stroke: var(--blue); stroke-width: 1.6; }
+.st-av path { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; }
+.skel { position: relative; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; border-radius: 10px; }
+.skel i { display: block; border-radius: 6px; background: #e6eefb; }
+.skel .shine { position: absolute; top: 0; bottom: 0; left: 0; width: 120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0));
+  animation: sweep 1.8s ease-in-out infinite; }
+@keyframes pulse { from { transform: scale(.7); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes sweep { from { transform: translateX(-140px); } to { transform: translateX(460px); } }
+@keyframes st-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* the solution card */
+.sol { padding: var(--sp-4); }
+.sol.arrived { animation: sol-in .55s cubic-bezier(.23,1,.32,1) both; }
+/* İlkokul: the module's #123 Bounce, run by SolutionCard from beats.ts (round 2 C2); it grows from the card's top. */
+.sol.arrived.bounce { animation: none; transform-origin: 50% 0; }
+@keyframes sol-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* Lise · YKS: the module's #161 view transition, run by share.ts (round 2 C1): the card stays where the waiting card
+   was; a skeleton of it fades, the question photo's copy flies into the frame over the chat, the content comes in. */
+.sol.arrived.share { animation: none; }
+.vt-skel { position: absolute; inset: 0; z-index: 6; border-radius: 18px; overflow: hidden; pointer-events: none; }
+.vt-skel i { position: absolute; display: block; background: #e6eefb; }
+.vt-skel .shine { position: absolute; top: 0; bottom: 0; left: 0; width: 120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0));
+  animation: sweep 1.8s ease-in-out infinite; }
+.vt-layer { position: absolute; z-index: 5; overflow: hidden; pointer-events: none; }
+.photo.vt-fly { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, width, height; }
+.vt-fly .paper, .vt-fly img { border-radius: var(--vt-r, 8px); }
+.sol-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sol-h b { font-size: var(--fs-title); line-height: 28px; font-weight: var(--w-head); letter-spacing: var(--tr-title); }
+.sol-time { font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-text); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color .2s; }
+.sol-time.jump { color: var(--blue); font-weight: var(--w-label); }
+.frame { position: relative; margin-top: 12px; aspect-ratio: 16 / 9; border: 1.5px solid #d3d9e3; border-radius: 12px; overflow: hidden; background: #fbfbf8; }
+.frame > div:first-child { position: absolute !important; inset: 0; }
+.frame-tap { position: absolute; inset: 0; z-index: 2; border: 0; background: transparent; padding: 0; }
+.frame-tap:focus-visible { outline-offset: -3px; }
+.annot { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.annot.drawing { pointer-events: auto; touch-action: none; cursor: crosshair; outline: 2px dashed rgba(43,129,252,.6); outline-offset: -4px; }
+/* Paused: a small play button in the frame's bottom-right corner, where none of the solutions writes (round 1 live
+   check, problem 1: the centre button covered the result). 36 px drawn, 48 px to the finger (the ::before). */
+.frame-play { position: absolute; z-index: 4; right: 8px; bottom: 8px; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1.5px solid var(--blue);
+  background: rgba(255,255,255,.94); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(43,129,252,.16); transition: transform .15s; }
+.frame-play::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.frame-play:active { transform: scale(.92); }
+.frame-play svg { width: 18px; height: 18px; margin-left: 2px; fill: var(--blue); }
+.ctl-play svg { width: 24px; height: 24px; fill: var(--blue); }
+.frame-draw { position: absolute; z-index: 4; left: 8px; top: 8px; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--blue); color: #fff;
+  font-size: var(--fs-small); line-height: 24px; font-weight: var(--w-label); pointer-events: none; }
+.shine-clip { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.shine-clip i { position: absolute; top: -20px; bottom: -20px; left: 0; width: 90px; background: linear-gradient(90deg, rgba(220,234,255,0), rgba(220,234,255,.9), rgba(220,234,255,0));
+  animation: light-pass 1.1s .35s ease-in-out both; }
+@keyframes light-pass { from { transform: translateX(-120px); } to { transform: translateX(520px); } }
+
+.sol-ctl { display: flex; align-items: flex-end; gap: 10px; margin-top: 8px; }
+.ctl-play { flex: none; width: 36px; height: 36px; margin-bottom: 0; border: 1.5px solid var(--blue); border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.ctl-play svg { width: 20px; height: 20px; }
+/* While the comment box is open the video stays on its second (round 1 fix 7). */
+.ctl-play:disabled { opacity: .35; }
+
+/* timeline (Kunspector's, in the line world) */
+.tl { flex: 1; min-width: 0; padding: 0 9px; }
+.tl-marks { position: relative; height: 24px; }
+.tl-step { position: absolute; top: 2px; width: 20px; height: 20px; margin-left: -10px; padding: 0; border: 1.5px solid var(--blue-300); border-radius: 50%; background: #fff;
+  font-size: var(--fs-micro); line-height: 17px; font-weight: var(--w-head); letter-spacing: 0; color: var(--blue); transition: background .2s, color .2s, transform .15s; }
+.tl-step.on, .tl-step.done { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tl-step:active { transform: scale(.9); }
+/* İlkokul's passive markers (round 2 C2, the module's ilk.4): the step markers' look, not buttons; filled once passed,
+   popping as the playhead passes them (Timeline, beats.ts markerPop). */
+.tl-beat { position: absolute; top: 2px; width: 20px; height: 20px; margin-left: -10px; border: 1.5px solid var(--blue-300); border-radius: 50%; background: #fff;
+  text-align: center; font-size: var(--fs-micro); line-height: 17px; font-weight: var(--w-head); letter-spacing: 0; color: var(--blue); pointer-events: none; }
+.tl-beat.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tl-com { position: absolute; top: 3px; width: 15px; height: 15px; margin-left: -7.5px; padding: 0; border: 2px solid var(--blue); background: #fff;
+  border-radius: 50% 50% 50% 0; transform: rotate(calc(-45deg + var(--tilt, 0deg))); }
+/* A pin moved off a step marker (round 1 fix 10c): tilted towards its second, with a thin line from its tip to the
+   track there. The line starts at the pin's sharp corner and runs along its tip's direction. */
+.tl-com.nudged::before { content: ""; position: absolute; left: -2px; top: calc(100% + 2px); width: var(--lead); height: 1.5px; margin-top: -.75px;
+  background: var(--blue); transform-origin: 0 50%; transform: rotate(135deg); pointer-events: none; }
+.tl-com.answered { background: var(--blue); }
+.tl-com.drawn::after { content: ""; position: absolute; left: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+.tl-com.answered.drawn::after { background: #fff; }
+.tl-com.on { box-shadow: 0 0 0 3px var(--blue-100); }
+/* Round 2 C6 (a): a moment the student closed with "Anladım" goes faint, so the open ones stand out. */
+.tl-com.resolved { border-color: var(--blue-300); background: var(--blue-100); }
+.tl-com.resolved.drawn::after { background: var(--blue-300); }
+.tl-track { position: relative; height: 26px; touch-action: none; cursor: pointer; }
+.tl-rail, .tl-fill { position: absolute; left: 0; top: 10px; height: 6px; border-radius: 3px; }
+.tl-rail { right: 0; background: var(--bar); }
+.tl-fill { background: var(--blue); }
+.tl-head { position: absolute; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 2.5px solid var(--blue); }
+
+/* #068 step indicator */
+.si { display: grid; margin: 14px 0 0; padding: 0; list-style: none; }
+.si-item { position: relative; display: flex; justify-content: center; min-width: 0; }
+.si-link { position: absolute; top: 13px; right: 50%; width: 100%; height: 2px; background: #dbe5f5; transition: background .3s; }
+.si-link.on { background: var(--blue); }
+.si-btn { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; max-width: 100%; padding: 0 2px 2px; border: 0; background: none; text-align: center; }
+.si-dot { width: 28px; height: 28px; margin-bottom: 4px; border-radius: 50%; border: 1.6px solid #c9d3e3; background: #fff; display: grid; place-items: center;
+  font-size: var(--fs-small); font-weight: var(--w-head); letter-spacing: 0; color: var(--faint); transition: background .2s, border-color .2s, color .2s, transform .15s cubic-bezier(.23,1,.32,1); }
+.si-btn:active .si-dot { transform: scale(.92); }
+.si-item.cur .si-dot, .si-item.done .si-dot { background: var(--blue); border-color: var(--blue); color: #fff; }
+.si-item.cur .si-dot { box-shadow: 0 0 0 4px var(--blue-100); }
+.si-dot svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.si-btn b { max-width: 100%; font-size: var(--fs-small); line-height: 17px; font-weight: var(--w-label); color: var(--faint); transition: color .2s; overflow-wrap: anywhere; }
+.si-sub { max-width: 100%; font-size: var(--fs-micro); line-height: 15px; font-weight: var(--w-text); letter-spacing: 0; color: var(--faint); overflow-wrap: anywhere; }
+.si-item.cur b, .si-item.done b { color: var(--blue); }
+.si-item.cur .si-sub { color: var(--muted); }
+
+/* the moment comment (F2) */
+.pill { flex: none; height: 24px; padding: 0 9px; border-radius: 12px; background: var(--blue); color: #fff; font-size: var(--fs-small); line-height: 24px; font-weight: var(--w-label); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.compose { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 10px; }
+.compose-h { display: flex; align-items: center; gap: 10px; }
+.compose-h b { flex: 1; font-size: var(--fs-body); font-weight: var(--w-head); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 34px; padding: 6px 12px; border: 1.5px solid var(--blue-300); border-radius: 17px; background: #fff; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-label); color: var(--blue); text-align: left; }
+.chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.compose-hint { margin: 0; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-text); color: var(--muted); }
+.compose-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.coms { margin: 12px 0 0; padding: 0; list-style: none; }
+.com { padding: 12px 0; border-top: 1px solid var(--hair); }
+.com-q { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 0; border: 0; background: none; text-align: left; }
+.com-q b { flex: 1; min-width: 0; font-size: var(--fs-body); line-height: 24px; font-weight: var(--w-head); color: var(--ink); overflow-wrap: anywhere; }
+.com.on .com-q b { color: var(--blue); }
+.com-pen { flex: none; font-size: var(--fs-small); line-height: 24px; font-weight: var(--w-text); color: var(--blue); }
+.rep { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--blue-100); }
+.rep .who { display: block; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-label); color: var(--blue); }
+.rep p { margin: 4px 0 0; font-size: var(--fs-body); line-height: 24px; font-weight: var(--w-text); color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
+.rep-wait { margin: 6px 0 0; font-size: var(--fs-small); font-weight: var(--w-text); color: var(--muted); }
+.com .btn { margin-top: 8px; }
+/* Round 2 C6 (a): the thread under the answer and the student's two answers to it. */
+.rep.stu { border-left-color: var(--line-soft); }
+.rep.stu .who { color: var(--muted); }
+.com-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.com-act .btn, .compose-f .btn { margin-top: 0; }
+.com-ok { flex: none; font-size: var(--fs-small); line-height: 24px; font-weight: var(--w-label); color: #067647; white-space: nowrap; }
+.com.done .com-q b { font-weight: var(--w-text); color: var(--muted); }
+.com.done.on .com-q b { color: var(--blue); }
+.answer { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+/* The tutor's answer right under the frame and its timeline on a wide screen (round 1 fix 10b). */
+.answer-top { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.answer-top .compose-h { align-items: flex-start; }
+.answer-top .compose-h b { min-width: 0; line-height: 24px; overflow-wrap: anywhere; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tags span { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--blue-50); font-size: var(--fs-small); line-height: 24px; font-weight: var(--w-label); color: var(--blue); white-space: nowrap; }
+
+/* "Şimdi anladım" */
+.got { width: 100%; height: 52px; margin-top: 16px; border: 2px solid var(--blue); border-radius: 18px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: var(--fs-body); font-weight: var(--w-label); color: var(--ink); transition: transform .15s cubic-bezier(.23,1,.32,1), background .2s; }
+.got:active:not(:disabled) { transform: scale(.98); }
+.got i { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+.got.done { background: var(--blue-50); border-color: var(--blue-100); color: var(--blue); opacity: 1; }
+.got svg { width: 18px; height: 18px; fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* #007 count-up cards */
+.prog-row { display: flex; align-items: flex-end; gap: 10px; }
+.prog-row .prog { flex: 1; min-width: 0; }
+.prog { padding: var(--sp-4); }
+.prog-l { margin: 0; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-label); color: var(--muted); }
+.prog-v { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+.prog-num { display: inline-block; font-size: var(--fs-display); line-height: 48px; font-weight: var(--w-head); letter-spacing: var(--tr-display); color: var(--ink); font-variant-numeric: tabular-nums; animation: roll .45s cubic-bezier(.23,1,.32,1) both; transition: color .3s; }
+.prog-num.land, .net-v.land { color: var(--blue); }
+.prog-of { font-size: var(--fs-title); font-weight: var(--w-text); letter-spacing: var(--tr-title); color: var(--faint); font-variant-numeric: tabular-nums; }
+.chip-delta { margin-left: auto; align-self: center; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--blue-50); font-size: var(--fs-small); line-height: 26px; font-weight: var(--w-head); letter-spacing: 0; color: var(--blue); font-variant-numeric: tabular-nums; animation: st-in .4s ease both; white-space: nowrap; }
+.prog-bar { height: 8px; margin-top: 12px; border-radius: 4px; background: var(--bar); overflow: hidden; }
+.prog-bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); transition: width .7s cubic-bezier(.23,1,.32,1); }
+.net-v { font-size: var(--fs-display); line-height: 48px; font-weight: var(--w-head); letter-spacing: var(--tr-display); color: var(--ink); font-variant-numeric: tabular-nums; transition: color .3s; }
+.prog-s .nowrap { white-space: nowrap; }
+.prog-s { margin: 8px 0 0; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-text); color: var(--muted); }
+@keyframes roll { from { transform: translateY(45%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* The net card beside the small cheer is 208 px wide at 390: "25,50" and its "+1,25" chip need 187 of its 172 inner px,
+   so the chip goes under the net, at the left, instead of into the card's padding. */
+.prog-row.with-side .net .prog-v { flex-wrap: wrap; row-gap: 4px; }
+.prog-row.with-side .net .chip-delta { margin-left: 0; }
+.cheer-small { flex: none; width: 140px; margin-bottom: -4px; }
+.cheer-small.solo { align-self: flex-end; }
+
+/* the composer at the bottom */
+.composer { position: relative; flex: none; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--hair); }
+.cmp { width: 100%; height: 54px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; border: 1.5px solid #c9dcfb; border-radius: 16px; background: #fff; text-align: left; }
+.cmp-slot { flex: 1; min-width: 0; display: flex; align-items: center; }
+.cmp-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); font-weight: var(--w-text); color: var(--faint); }
+.cmp-plus, .cmp-cam { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--blue); display: grid; place-items: center; }
+.cmp-cam { background: var(--blue); }
+.cmp svg { width: 20px; height: 20px; fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-cam svg { stroke: #fff; }
+/* Inside the composer, in place of its line, for 2.6 s: away from the frame and the student's drawing (round 1 live
+   check, problem 8) and over no card (round 2 A2). Up to two lines on a narrow phone. */
+.cmp-t.toast { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere;
+  font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-label); color: var(--blue); animation: toast-in .3s cubic-bezier(.23,1,.32,1) both; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* welcome (İlkokul 1, Yeni Sohbet) */
+.welcome { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; }
+.greet { margin: 0 0 8px; text-align: center; font-size: var(--fs-title); line-height: 28px; font-weight: var(--w-head); letter-spacing: var(--tr-title); }
+.start { display: grid; grid-template-columns: 50px 1fr; grid-template-rows: auto auto auto; column-gap: 14px; padding: 24px 16px 16px; text-align: left; transition: background .2s, transform .15s; }
+.start:active { transform: scale(.98); background: #eaf3ff; }
+/* #085 Ripple from the finger (round 2 C2, the module's ilk.1), clipped to the card's inside. */
+.start .ripple { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; pointer-events: none; }
+.start .ripple svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.start .ripple circle { fill: none; stroke: var(--blue); stroke-width: 2.4px; opacity: 0; }
+.start-ic { grid-row: 1 / 3; width: 46px; height: 46px; fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.start-t { font-size: var(--fs-title); line-height: 26px; font-weight: var(--w-head); letter-spacing: var(--tr-title); }
+.start-s { margin-top: 4px; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-text); color: var(--muted); }
+.start-go { grid-column: 2; justify-self: end; margin-top: 8px; width: 34px; height: 34px; }
+.start-go svg { width: 34px; height: 34px; }
+.start-go circle { fill: var(--blue); stroke: var(--blue); }
+.start-go path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* sheets */
+.sheet-bg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,20,19,.32); animation: fade .2s ease both; }
+.sheet { width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto; padding: 20px 20px calc(22px + env(safe-area-inset-bottom)); background: #fff; border-radius: 24px 24px 0 0;
+  animation: sheet-up .32s cubic-bezier(.23,1,.32,1) both; }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-h b { font-size: var(--fs-title); font-weight: var(--w-head); letter-spacing: var(--tr-title); }
+.x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--blue-50); display: grid; place-items: center; }
+.x svg { width: 14px; height: 14px; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; }
+.sheet-sub { margin: 8px 0 0; font-size: var(--fs-body); line-height: 22px; font-weight: var(--w-text); color: var(--muted); }
+.sheet-sub b { font-weight: var(--w-head); color: var(--ink); }
+.sheet-l { margin: 24px 0 8px; font-size: var(--fs-small); font-weight: var(--w-label); color: var(--muted); }
+.sheet-busy { margin: 12px 0 0; font-size: var(--fs-small); font-weight: var(--w-label); color: var(--blue); }
+.ask-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.ask-row .btn { flex: 1 1 140px; }
+.samples { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.sample { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1.5px solid var(--line-soft); border-radius: 16px; background: #fff; text-align: left; transition: border-color .2s, background .2s; }
+.sample:active:not(:disabled) { background: var(--blue-50); border-color: var(--blue); }
+.sample-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sample-t b { font-size: var(--fs-body); font-weight: var(--w-label); }
+.sample-t span { font-size: var(--fs-small); color: var(--muted); }
+
+/* Soru Sor: the pick lands in the dialog, then "Gönder" (round 2 C3). On İlkokul with Kunduz on, the approved style frame
+   (module ilk.2): he holds the dialog's top edge (his box shows what is above it, at half his frames' size: 212.5 px
+   wide, centred at 68.7 % of the dialog as in the module), the photo is tossed in through a layer over the backdrop, and
+   the manga panel pops above the dialog's left side (on the module's stage it sits beside the phone). askBeat.ts moves
+   them; the dialog comes in as one piece with him. */
+.ask { position: relative; width: 100%; max-width: 480px; animation: sheet-up .32s cubic-bezier(.23,1,.32,1) both; }
+.ask .sheet { max-width: none; display: flex; flex-direction: column; animation: none; }
+.ask .sheet > * { flex-shrink: 0; }
+.ask.has-kun { padding-top: var(--above); }
+.ask.has-kun .sheet { max-height: calc(100dvh - var(--above) - 24px); }
+.ask-kun { position: absolute; top: -24px; left: calc(68.7% - 106.25px); width: 212.5px; height: calc(var(--above) + 24px); overflow: hidden; pointer-events: none; }
+.ask-kun-in { position: absolute; left: 0; top: 24px; transform-origin: 50% var(--above); visibility: hidden; }
+.ask-panel { position: absolute; z-index: 2; left: 20px; top: calc(var(--above) - 160px); width: 144px; height: 144px; visibility: hidden; background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 89.5% 100%, 0 100%); transform-origin: 0 100%; pointer-events: none; }
+.ask-panel canvas, .ask-panel .rays, .ask-panel .over { position: absolute; left: 0; top: 0; width: 144px; height: 144px; }
+.ask-panel .rays { fill: #dce9ff; }
+.ask-drop { position: relative; flex: 1 0 auto; min-height: 228px; margin-top: 16px; display: flex; align-items: center; justify-content: center; }
+.ask-line { position: absolute; left: 1px; top: 1px; width: calc(100% - 2px); height: calc(100% - 2px); overflow: visible; }
+.ask-line rect { fill: var(--blue-50); stroke: var(--blue-300); stroke-width: 2; stroke-dasharray: 7 6; }
+.ask-drop.on .ask-line rect { fill: #eaf3ff; stroke: var(--blue); stroke-dasharray: none; }
+.ask-slot { position: relative; width: min(236px, calc(100% - 48px)); aspect-ratio: 236 / 164; }
+.ask-slot .photo, .ask-fly .photo { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; transform-origin: 50% 100%; }
+.beat .ask-slot .photo { visibility: hidden; }
+.ask-burst { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ask-burst path { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; }
+.ask-arrived { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; font-size: var(--fs-body); line-height: 20px; font-weight: var(--w-label); color: var(--blue); }
+.ask-arrived svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.beat .ask-arrived { opacity: 0; }
+.ask-fly { position: absolute; left: 0; top: 0; z-index: 3; visibility: hidden; pointer-events: none; transform-origin: 50% 100%; }
+.kun-in-ask .chat .ledge-kun { visibility: hidden; }
+
+/* the Lab panel */
+.flags { margin: 14px 0 0; padding: 0; list-style: none; }
+.flag { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--hair); cursor: pointer; }
+.flag-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.flag-t b { font-size: var(--fs-body); font-weight: var(--w-label); }
+.flag-t span { font-size: var(--fs-small); line-height: 18px; color: var(--muted); }
+.flag input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch { position: relative; width: 46px; height: 28px; border-radius: 14px; background: #d6dde8; transition: background .2s; }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .22s cubic-bezier(.23,1,.32,1); }
+.flag input:checked + .switch { background: var(--blue); }
+.flag input:checked + .switch::after { transform: translateX(18px); }
+.flag input:focus-visible + .switch { outline: 2px solid var(--blue); outline-offset: 2px; }
+.lab-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--text); }
+.phone-link { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px; border: 1.5px solid var(--line-soft); border-radius: 16px; }
+.phone-link > div:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.phone-link b { font-size: var(--fs-body); font-weight: var(--w-label); }
+.phone-link span { font-size: var(--fs-small); color: var(--muted); }
+.phone-link a { font-size: var(--fs-small); font-weight: var(--w-label); color: var(--blue); overflow-wrap: anywhere; }
+.qr { flex: none; width: 104px; height: 104px; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.credit { margin: 16px 0 0; font-size: var(--fs-small); line-height: 18px; font-weight: var(--w-text); color: var(--faint); }
+.credit a { color: var(--blue); font-weight: var(--w-label); text-decoration: none; }
+
+/* İlkokul's "Şimdi anladım!" */
+.celebrate { position: fixed; inset: 0; z-index: 60; background: var(--blue); overflow: hidden; clip-path: circle(150% at var(--cx) var(--cy));
+  animation: grow .5s cubic-bezier(.65,0,.35,1) both; }
+.celebrate.closing { animation: fade-out .26s ease both; }
+@keyframes grow { from { clip-path: circle(0 at var(--cx) var(--cy)); } to { clip-path: circle(150% at var(--cx) var(--cy)); } }
+@keyframes fade-out { to { opacity: 0; } }
+.cel-in { position: absolute; inset: 0; max-width: 430px; margin: 0 auto; }
+.cel-t { position: absolute; left: 0; right: 0; top: 26%; margin: 0; text-align: center; font-size: var(--fs-display); line-height: 44px; font-weight: var(--w-head); letter-spacing: var(--tr-display); color: #fff; animation: st-in .4s .3s both; }
+.cel-s { position: absolute; left: 0; right: 0; top: calc(26% + 56px); margin: 0; text-align: center; font-size: var(--fs-title); line-height: 28px; font-weight: var(--w-label); letter-spacing: var(--tr-title); color: rgba(255,255,255,.85); animation: st-in .4s .42s both; }
+.cel-kun { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+/* The pop's curve peaks at about 1.177x from the bottom-left corner: a 150 px panel grows 26.6 px up and right, so it
+   rests 27 px lower and further left than the 16 px margin and keeps that margin even at the peak (round 2 A3). */
+.cel-panel { position: absolute; top: 43px; right: 43px; background: #fff; border: 3px solid var(--ink); clip-path: polygon(0 0, 100% 0, 100% 82%, 89.5% 100%, 0 100%);
+  transform-origin: 0 100%; animation: panel-pop .4s .9s cubic-bezier(.34,1.8,.64,1) both; }
+@keyframes panel-pop { from { transform: scale(0); } to { transform: scale(1); } }
+.cel-hint { position: absolute; left: 16px; top: 18px; margin: 0; font-size: var(--fs-small); font-weight: var(--w-label); color: rgba(255,255,255,.75); }
+
+/* the tutor view */
+.tutor { max-width: 1240px; margin: 0 auto; padding: 16px 16px 28px; }
+.tutor-h { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--hair); }
+.tutor-h > div { flex: 1; min-width: 200px; }
+.tutor-h h1 { margin: 4px 0 0; font-size: var(--fs-title); line-height: 28px; font-weight: var(--w-head); letter-spacing: var(--tr-title); }
+.conn { height: 26px; padding: 0 10px; border-radius: 13px; background: #f2f4f7; font-size: var(--fs-small); line-height: 26px; font-weight: var(--w-label); color: var(--muted); }
+.conn.on { background: #ecfdf3; color: #067647; }
+.tutor-b { display: grid; gap: 18px; margin-top: 16px; }
+.tutor-b.has-sel .qlist { display: none; }
+.tutor-b:not(.has-sel) .qdetail { display: none; }
+.qlist ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.qitem { position: relative; width: 100%; display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center;
+  padding: 10px 12px; border: 1.5px solid var(--line-soft); border-radius: 16px; background: #fff; text-align: left; }
+.qitem.on { border-color: var(--blue); background: var(--blue-50); }
+.qitem .photo { grid-row: 1 / 3; width: 84px; height: 58px; }
+.qitem-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qitem-t b { font-size: var(--fs-body); font-weight: var(--w-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qitem-t span { font-size: var(--fs-small); color: var(--muted); }
+.qitem .badge { justify-self: start; }
+.qitem .badge.com { position: absolute; right: 10px; top: 10px; }
+.badge { display: inline-block; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--fs-small); line-height: 22px; font-weight: var(--w-label); letter-spacing: 0; white-space: nowrap; }
+.badge.waiting { background: #fff4e5; color: #b54708; }
+.badge.solving { background: var(--blue-50); color: var(--blue); }
+.badge.solved { background: #ecfdf3; color: #067647; }
+.badge.com { background: var(--ink); color: #fff; }
+.empty { margin: 8px 0; font-size: var(--fs-body); line-height: 22px; color: var(--muted); }
+.detail { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+.back { align-self: flex-start; }
+/* One left edge: the title and its meta first, the question photo under them. */
+.detail-top { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.detail-top .detail-meta { order: -1; }
+.detail-top .photo.lg { max-width: 320px; }
+.detail-meta { display: flex; flex-direction: column; gap: 4px; }
+.detail-meta b { font-size: var(--fs-title); line-height: 28px; font-weight: var(--w-head); letter-spacing: var(--tr-title); }
+.detail-meta > span { font-size: var(--fs-small); color: var(--muted); }
+.pick .btn { margin-top: 16px; }
+.sols { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.sol-opt { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1.5px solid var(--line-soft); border-radius: 14px; cursor: pointer; }
+.sol-opt.on { border-color: var(--blue); background: var(--blue-50); }
+.sol-opt input { position: absolute; opacity: 0; }
+.sol-opt b { font-size: var(--fs-body); font-weight: var(--w-label); }
+.sol-opt span { font-size: var(--fs-small); color: var(--muted); }
+.sol-opt:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tutor-note { margin: 0; font-size: var(--fs-small); line-height: 18px; color: var(--muted); }
+.tutor > .credit { margin-top: 28px; }
+
+/* wide screens: the phone framed like the module's line phone, the lab's notes beside it */
+@media (min-width: 900px) {
+  .stage { padding: 28px 24px; }
+  .phone { height: min(844px, calc(100dvh - var(--bar-h) - 56px)); border: 2px solid var(--blue); border-radius: 40px; }
+  .aside { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 360px; padding-top: 72px; }
+  .aside h1 { margin: 0; font-size: var(--fs-display); line-height: 1.05; font-weight: var(--w-head); letter-spacing: var(--tr-display); }
+  .aside-b { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--text); }
+  .aside-b b { font-weight: var(--w-head); color: var(--ink); }
+  .aside .phone-link { margin-top: 4px; }
+  .aside .credit { margin-top: 0; }
+  .sheet-bg { align-items: center; }
+  .sheet { border-radius: 24px; }
+  .tutor-h h1 { font-size: var(--fs-display); line-height: 48px; letter-spacing: var(--tr-display); }
+  .tutor-b { grid-template-columns: 340px 1fr; align-items: start; }
+  .tutor-b.has-sel .qlist { display: block; }
+  .tutor-b:not(.has-sel) .qdetail { display: block; }
+  .back { display: none; }
+}
+@media (max-width: 899px) { .aside { display: none !important; } }
+@media (max-width: 360px) {
+  .chat { padding-left: 12px; padding-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

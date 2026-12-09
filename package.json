@@ -1,0 +1,41 @@
+{
+  "name": "kunduz-feature-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "R&D lab where the Kunduz student-app concepts really work on a phone: per-level feature flags, code-drawn tutor solutions, live tutor view.",
+  "author": {
+    "name": "Ali Unal",
+    "url": "https://github.com/alivnal"
+  },
+  "copyright": "© 2026 Ali Unal",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "phone": "npm run build && vite preview --host --port 5180",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir dist-pages",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "studio": "remotion studio remotion/index.ts",
+    "still": "remotion still remotion/index.ts --browser-executable=\"C:/Program Files/Google/Chrome/Application/chrome.exe\""
+  },
+  "dependencies": {
+    "@remotion/player": "^4.0.549",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
